@@ -1,0 +1,68 @@
+# Зміна 003 — ще 5 книг ОКРЕМИМ changeSet'ом.
+#
+# Уже застосований changeSet 002 правити НЕ можна: Liquibase зберігає його контрольну
+# суму (checksum) у DATABASECHANGELOG і при невідповідності не дасть застосунку стартувати.
+# Тому нові дані додаються лише новим changeSet'ом. На наявній БД при наступному старті
+# застосується тільки він — 001 і 002 буде пропущено.
+databaseChangeLog:
+  - changeSet:
+      id: 003-seed-more-books
+      author: bookforhire
+      changes:
+        - insert:
+            tableName: books
+            columns:
+              - column: {name: id, valueNumeric: 21}
+              - column: {name: title, value: "Мойсей"}
+              - column: {name: author, value: "Іван Франко"}
+              - column: {name: price, valueNumeric: 150.00}
+              - column: {name: publish_year, valueNumeric: 1905}
+              - column: {name: genre, value: "Поезія"}
+              - column: {name: cover_url, value: "/covers/moisei.jpg"}
+              - column: {name: description, value: "Філософська поема."}
+        - insert:
+            tableName: books
+            columns:
+              - column: {name: id, valueNumeric: 22}
+              - column: {name: title, value: "Украдене щастя"}
+              - column: {name: author, value: "Іван Франко"}
+              - column: {name: price, valueNumeric: 130.00}
+              - column: {name: publish_year, valueNumeric: 1893}
+              - column: {name: genre, value: "Драма"}
+              - column: {name: cover_url, value: "/covers/ukradene-shchastia.jpg"}
+              - column: {name: description, value: "Драма з життя галицького села."}
+        - insert:
+            tableName: books
+            columns:
+              - column: {name: id, valueNumeric: 23}
+              - column: {name: title, value: "Собор"}
+              - column: {name: author, value: "Олесь Гончар"}
+              - column: {name: price, valueNumeric: 240.00}
+              - column: {name: publish_year, valueNumeric: 1968}
+              - column: {name: genre, value: "Проза"}
+              - column: {name: cover_url, value: "/covers/sobor.jpg"}
+              - column: {name: description, value: "Роман про збереження духовної спадщини."}
+        - insert:
+            tableName: books
+            columns:
+              - column: {name: id, valueNumeric: 24}
+              - column: {name: title, value: "Жовтий князь"}
+              - column: {name: author, value: "Василь Барка"}
+              - column: {name: price, valueNumeric: 270.00}
+              - column: {name: publish_year, valueNumeric: 1962}
+              - column: {name: genre, value: "Історична проза"}
+              - column: {name: cover_url, value: "/covers/zhovtyi-kniaz.jpg"}
+              - column: {name: description, value: "Роман про Голодомор 1932–1933 років."}
+        - insert:
+            tableName: books
+            columns:
+              - column: {name: id, valueNumeric: 25}
+              - column: {name: title, value: "Записки українського самашедшого"}
+              - column: {name: author, value: "Ліна Костенко"}
+              - column: {name: price, valueNumeric: 290.00}
+              - column: {name: publish_year, valueNumeric: 2010}
+              - column: {name: genre, value: "Проза"}
+              - column: {name: cover_url, value: "/covers/zapysky-samashedshoho.jpg"}
+              - column: {name: description, value: "Роман-щоденник програміста."}
+        - sql:
+            sql: "ALTER TABLE books ALTER COLUMN id RESTART WITH 26"

@@ -1,0 +1,89 @@
+# Зміна 005 (заняття 2.5) — автор стає окремою сутністю: books.author (текст) → authors + books.author_id.
+#
+# Навіщо: зв'язок Book → Author (@ManyToOne) — це те, на чому видно проблему N+1 і її
+# виправлення (@EntityGraph / JOIN FETCH). Один автор (напр. Іван Франко) тепер зберігається
+# ОДИН раз, а книги посилаються на нього за id.
+#
+# Це міграція і СХЕМИ, і ДАНИХ: наявні 25 книг (з 002/003) не губляться — авторів переносимо
+# в нову таблицю, проставляємо author_id і лише потім прибираємо стару текстову колонку.
+# Уже застосовані 001–004 не чіпаємо (checksum) — усе робиться новим changeSet'ом.
+databaseChangeLog:
+  - changeSet:
+      id: 005-extract-authors
+      author: bookforhire
+      changes:
+        # 1. Таблиця авторів
+        - createTable:
+            tableName: authors
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: name
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uk_authors_name
+
+        # 2. Перенести унікальних авторів із книг
+        - sql:
+            sql: "INSERT INTO authors (name) SELECT DISTINCT author FROM books ORDER BY author"
+
+        # 3. Нова колонка-посилання і її заповнення
+        - addColumn:
+            tableName: books
+            columns:
+              - column:
+                  name: author_id
+                  type: bigint
+        - sql:
+            sql: "UPDATE books b SET author_id = a.id FROM authors a WHERE a.name = b.author"
+        - addNotNullConstraint:
+            tableName: books
+            columnName: author_id
+            columnDataType: bigint
+        - addForeignKeyConstraint:
+            constraintName: fk_books_author
+            baseTableName: books
+            baseColumnNames: author_id
+            referencedTableName: authors
+            referencedColumnNames: id
+        - createIndex:
+            indexName: idx_books_author_id
+            tableName: books
+            columns:
+              - column:
+                  name: author_id
+
+        # 4. View з 004 залежить від колонки author — спершу прибираємо view, потім колонку
+        - dropView:
+            viewName: books_discounted
+        - dropColumn:
+            tableName: books
+            columnName: author
+
+        # 5. Перестворюємо view і функцію під нову схему
+        - createView:
+            viewName: books_discounted
+            replaceIfExists: true
+            selectQuery: >-
+              SELECT id, title, author_id, price, publish_year, genre, cover_url, description
+              FROM books WHERE price < 200
+        - createProcedure:
+            dbms: postgresql
+            procedureName: count_books_by_author
+            procedureBody: |
+              CREATE OR REPLACE FUNCTION count_books_by_author(a text)
+              RETURNS bigint
+              LANGUAGE sql
+              AS $$
+                SELECT count(*)
+                FROM books b JOIN authors au ON au.id = b.author_id
+                WHERE lower(au.name) = lower(a);
+              $$;

@@ -1,0 +1,34 @@
+# Зміна 004 (оглядово) — SQL-view (VIEW) і збережена функція.
+#
+# Міграцією можна створювати не лише таблиці, а й VIEW та функції. Застосунок читає їх
+# нативними запитами (@Query(nativeQuery = true)) у BookJpaRepository.
+databaseChangeLog:
+  - changeSet:
+      id: 004-create-discounted-view
+      author: bookforhire
+      changes:
+        # VIEW «книги зі знижкою»: умовно — усе, що дешевше за 200 грн.
+        # VIEW — збережений іменований запит, який читається як звичайна таблиця.
+        # Колонки ті самі, що й у books, тож рядки view мапляться на сутність Book.
+        - createView:
+            viewName: books_discounted
+            replaceIfExists: true
+            selectQuery: >-
+              SELECT id, title, author, price, publish_year, genre, cover_url, description
+              FROM books WHERE price < 200
+
+  - changeSet:
+      id: 004-create-count-function
+      author: bookforhire
+      changes:
+        # Збережена функція: кількість книг автора (без урахування регістру).
+        - createProcedure:
+            dbms: postgresql
+            procedureName: count_books_by_author
+            procedureBody: |
+              CREATE OR REPLACE FUNCTION count_books_by_author(a text)
+              RETURNS bigint
+              LANGUAGE sql
+              AS $$
+                SELECT count(*) FROM books WHERE lower(author) = lower(a);
+              $$;

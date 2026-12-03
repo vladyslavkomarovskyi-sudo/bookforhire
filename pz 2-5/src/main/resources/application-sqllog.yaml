@@ -1,0 +1,8 @@
+# Профіль "sqllog": друкує в лог КОЖЕН SQL-запит Hibernate — щоб побачити N+1 (і що його немає).
+#   ./mvnw spring-boot:run -Dspring-boot.run.profiles=sqllog
+# Потім, напр.: curl "http://localhost:8080/api/books/page?size=5"
+#   → у лозі ОДИН select ... from books b left join authors a ... (автори разом із книгами)
+logging:
+  level:
+    org.hibernate.SQL: DEBUG                 # самі запити
+    org.hibernate.orm.jdbc.bind: TRACE       # значення параметрів (?)

@@ -1,0 +1,10 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Bookforhire (PostgreSQL)" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="com.ua.bookforhire.BookforhireApplication" />
+    <module name="bookforhire" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+      <option name="RunConfigurationTask" enabled="true" run_configuration_name="docker compose up" run_configuration_type="ShConfigurationType" />
+    </method>
+  </configuration>
+</component>

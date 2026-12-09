@@ -6,6 +6,7 @@ import com.ua.bookforhire.service.mapper.BookMapper;
 import com.ua.bookforhire.web.dto.BookCardDto;
 import com.ua.bookforhire.web.dto.BookDetailDto;
 import org.springframework.stereotype.Service;
+import com.ua.bookforhire.exception.BookNotFoundException;
 
 import java.util.List;
 

@@ -1,0 +1,61 @@
+# Зміна 006 (заняття 2.5) — повнотекстовий пошук PostgreSQL (FTS).
+#
+#  1. колонка search_vector типу tsvector — «документ» книги, розбитий на слова (лексеми);
+#  2. тригер BEFORE INSERT OR UPDATE перераховує вектор з полів рядка (NEW), тож він завжди
+#     відповідає поточному тексту — застосунок про це не думає;
+#  3. початкове заповнення для вже наявних 25 книг;
+#  4. GIN-індекс — інвертований індекс «слово → рядки», завдяки якому @@ працює швидко.
+#
+# Конфігурація 'simple': розбиває текст на слова й переводить у нижній регістр, БЕЗ мовного
+# стемінгу (вбудованої конфігурації для української в PostgreSQL немає).
+# Ваги: назва — A (найважливіша), автор — B, опис — C; ts_rank враховує їх при ранжуванні.
+#
+# Колонку search_vector НЕ мапимо в @Entity Book: це суто БД-колонка
+# (ddl-auto=validate зайві колонки таблиці не перевіряє).
+databaseChangeLog:
+  - changeSet:
+      id: 006-full-text-search
+      author: bookforhire
+      changes:
+        - addColumn:
+            tableName: books
+            columns:
+              - column:
+                  name: search_vector
+                  type: tsvector
+
+        - createProcedure:
+            dbms: postgresql
+            procedureName: books_search_vector_update
+            procedureBody: |
+              CREATE OR REPLACE FUNCTION books_search_vector_update()
+              RETURNS trigger
+              LANGUAGE plpgsql
+              AS $$
+              BEGIN
+                NEW.search_vector :=
+                    setweight(to_tsvector('simple', coalesce(NEW.title, '')), 'A')
+                 || setweight(to_tsvector('simple', coalesce(
+                        (SELECT a.name FROM authors a WHERE a.id = NEW.author_id), '')), 'B')
+                 || setweight(to_tsvector('simple', coalesce(NEW.description, '')), 'C');
+                RETURN NEW;
+              END;
+              $$;
+
+        - sql:
+            sql: >-
+              CREATE TRIGGER books_search_vector_trg
+              BEFORE INSERT OR UPDATE ON books
+              FOR EACH ROW EXECUTE FUNCTION books_search_vector_update()
+
+        # початкове заповнення для книг, що вже є в таблиці (той самий вираз, що й у тригері)
+        - sql:
+            sql: >-
+              UPDATE books b SET search_vector =
+                  setweight(to_tsvector('simple', coalesce(b.title, '')), 'A')
+               || setweight(to_tsvector('simple', coalesce(a.name, '')), 'B')
+               || setweight(to_tsvector('simple', coalesce(b.description, '')), 'C')
+              FROM authors a WHERE a.id = b.author_id
+
+        - sql:
+            sql: "CREATE INDEX idx_books_search_vector ON books USING GIN (search_vector)"

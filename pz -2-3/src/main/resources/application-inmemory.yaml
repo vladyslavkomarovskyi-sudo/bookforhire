@@ -1,0 +1,11 @@
+# Профіль "inmemory": запуск БЕЗ бази даних (як у Модулі 1).
+#   ./mvnw spring-boot:run -Dspring-boot.run.profiles=inmemory
+# Активується InMemoryBookRepository, а JPA-адаптер вимикається (@Profile("!inmemory")).
+# Сервіс і контролер не змінюються — це наочна демонстрація DIP.
+spring:
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
+      - org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.jpa.JpaRepositoriesAutoConfiguration
+      - org.springframework.boot.autoconfigure.liquibase.LiquibaseAutoConfiguration

@@ -1,0 +1,35 @@
+spring:
+  application:
+    name: bookforhire
+
+  # Підключення до PostgreSQL (піднімається через docker-compose.yml).
+  # Значення можна перевизначити змінними оточення.
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/bookforhire}
+    username: ${SPRING_DATASOURCE_USERNAME:bookforhire}
+    password: ${SPRING_DATASOURCE_PASSWORD:bookforhire}
+    driver-class-name: org.postgresql.Driver
+
+  # Схему й стартові дані веде Liquibase (міграції), а не Hibernate.
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+
+  jpa:
+    hibernate:
+      # validate — Hibernate НЕ створює і не змінює таблиці, лише перевіряє, що схема
+      # (створена Liquibase) збігається із сутностями. Інакше застосунок не стартує.
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc:
+          time_zone: UTC
+    open-in-view: false   # вимикаємо OSIV (антипатерн)
+
+  data:
+    web:
+      pageable:
+        max-page-size: 100   # захист від ?size=1000000
+
+server:
+  port: 8080

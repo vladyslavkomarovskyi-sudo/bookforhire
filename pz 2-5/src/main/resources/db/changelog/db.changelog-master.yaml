@@ -1,0 +1,16 @@
+# Головний набір змін Liquibase (master changelog) — єдина точка входу для міграцій.
+# Spring Boot читає цей файл при старті й застосовує по черзі лише ті changeSet'и,
+# яких ще немає в службовій таблиці DATABASECHANGELOG. Один файл = одна зміна.
+databaseChangeLog:
+  - include:
+      file: db/changelog/changes/001-create-books.yaml
+  - include:
+      file: db/changelog/changes/002-seed-books.yaml
+  - include:
+      file: db/changelog/changes/003-seed-more-books.yaml
+  - include:
+      file: db/changelog/changes/004-view-and-function.yaml
+  - include:
+      file: db/changelog/changes/005-extract-authors.yaml
+  - include:
+      file: db/changelog/changes/006-full-text-search.yaml

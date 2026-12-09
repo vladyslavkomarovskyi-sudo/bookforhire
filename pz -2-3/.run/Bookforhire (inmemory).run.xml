@@ -1,0 +1,11 @@
+<component name="ProjectRunConfigurationManager">
+  <!-- Запуск без бази даних: профіль inmemory (InMemoryBookRepository замість PostgreSQL). -->
+  <configuration default="false" name="Bookforhire (inmemory)" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="com.ua.bookforhire.BookforhireApplication" />
+    <module name="bookforhire" />
+    <option name="VM_PARAMETERS" value="-Dspring.profiles.active=inmemory -Dserver.port=8081" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>
